@@ -65,8 +65,8 @@ RUN set -ex; \
     rm -rf /tmp/pear /var/cache/apk/*
 # DO NOT FORGET TO CHECK THE LANGUAGE PACK DOWNLOAD URL BELOW
 # DO NOT FORGET TO UPDATE "image-version" FILE
-ENV OSTICKET_VERSION=1.18.4 \
-    OSTICKET_SHA256SUM=a4187df5f52dd41625e6b61b322245853542e12b5969a45f0a6d81f7ab8151a7
+ENV OSTICKET_VERSION=1.18.5 \
+    OSTICKET_SHA256SUM=f4babd1a60e83710a3e5b78ac2c53ab48b5d84ff1a0b73722a20269ede89f27b
 RUN --mount=type=bind,source=utils/verify-plugin.php,target=/tmp/verify-plugin.php,readonly \
     \
     set -ex; \
@@ -121,7 +121,18 @@ osTicket-slack-plugin/archive/${OSTICKET_SLACK_VERSION}.tar.gz; \
         osTicket-slack-plugin-${OSTICKET_SLACK_VERSION}/slack; \
     rm osTicket-slack-plugin.tar.gz
 COPY root /
-CMD ["start"]
+RUN set -ex; \
+    sed -i 's/\r$//' \
+        /sbin/start \
+        /etc/service/cron/run \
+        /etc/service/nginx/run \
+        /etc/service/php-fpm/run; \
+    chmod 755 \
+        /sbin/start \
+        /etc/service/cron/run \
+        /etc/service/nginx/run \
+        /etc/service/php-fpm/run
+CMD ["/sbin/start"]
 STOPSIGNAL SIGTERM
 EXPOSE 80
 HEALTHCHECK CMD curl -fIsS http://localhost/ || exit 1
